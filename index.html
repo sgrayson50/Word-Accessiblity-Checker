@@ -138,50 +138,7 @@ async function checkDocument() {
       languageFound = /w:lang[^>]*w:val=["'][^"']+["']/.test(xml);
     }
 
-    const findings = [];
-
-    findings.push(headings.length
-      ? headings.length + " heading(s) detected. Review heading order."
-      : "No heading styles detected. Review document structure.");
-
-    findings.push(missingAlt.length
-      ? missingAlt.length + " image(s) may be missing alternative text."
-      : images.length
-        ? "Alternative text descriptions were detected for images."
-        : "No images were detected.");
-
-    findings.push(emptyLinks.length
-      ? emptyLinks.length + " hyperlink(s) may be missing text."
-      : "No empty hyperlinks were detected.");
-
-    findings.push(tables.length
-      ? tables.length + " table(s) detected. Manually review table headers and structure."
-      : "No tables were detected.");
-
-    findings.push(titleFound
-      ? "Document title metadata was detected."
-      : "Document title metadata may be missing.");
-
-    findings.push(languageFound
-      ? "Document language metadata was detected."
-      : "Document language metadata may be missing.");
-
-    report.innerHTML = "<h2>Accessibility Report</h2>";
-
-    const name = document.createElement("p");
-    name.textContent = "Document: " + file.name;
-    report.appendChild(name);
-
-    const heading = document.createElement("h3");
-    heading.textContent = "Issues and items to review";
-    report.appendChild(heading);
-
-    const list = document.createElement("ul");
-
-    findings.forEach(finding => {
-      const item = document.createElement("li");
-      item.textContent = finding;
-      list.appendChild(item);
+   
     });
 
     report.appendChild(list);
