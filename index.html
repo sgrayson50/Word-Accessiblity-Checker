@@ -138,7 +138,7 @@ async function checkDocument() {
     const limitations = [];
 
     if (headings.length === 0) {
-      potentialIssues.push("No built-in heading styles were detected. Review the document structure.");
+      potentialIssues.push("No built-in heading styles were detected. Manually review the document's heading structure.");
     } else {
       information.push(headings.length + " built-in heading style(s) detected. Review heading order and meaning manually.");
     }
