@@ -166,7 +166,7 @@ async function checkDocument() {
     }
 
     if (!titleFound) {
-      potentialIssues.push("Document title metadata may be missing. Review document properties.");
+      potentialIssues.push("Document title metadata was not detected. Consider adding a descriptive document title.");
     } else {
       checksWithNoIssueFound.push("Document title metadata was detected.");
     }
