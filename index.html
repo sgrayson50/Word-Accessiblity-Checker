@@ -181,7 +181,12 @@ async function checkDocument() {
     limitations.push("It cannot determine whether alternative text is meaningful or whether headings and tables are fully accessible.");
     limitations.push("A communication professional must manually review and correct the document.");
 
-    report.innerHTML = "<h2>Accessibility Review Report</h2>";
+report.innerHTML =
+  "<h2>Accessibility Review Report</h2>" +
+  "<h3>Document Review Summary</h3>" +
+  "<p><strong>Manual review recommended.</strong></p>" +
+  "<p>Your document may contain items that need further review. " +
+  "Automated results do not establish WCAG compliance.</p>";
 
     const name = document.createElement("p");
     name.textContent = "Document: " + file.name;
