@@ -138,7 +138,27 @@ async function checkDocument() {
       languageFound = /w:lang[^>]*w:val=["'][^"']+["']/.test(xml);
     }
 
-   
+   limitations.push(
+  "A communication professional must review and correct the document."
+);
+
+report.innerHTML = "<h2>Accessibility Review Report</h2>";
+
+const fileName = document.createElement("p");
+fileName.textContent = "Document: " + file.name;
+report.appendChild(fileName);
+
+function addReportSection(title, items) {
+  const sectionTitle = document.createElement("h3");
+  sectionTitle.textContent = title;
+  report.appendChild(sectionTitle);
+
+  if (items.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.textContent = "No items to display in this section.";
+    report.appendChild(emptyMessage);
+    return;
+  }
     });
 
     report.appendChild(list);
