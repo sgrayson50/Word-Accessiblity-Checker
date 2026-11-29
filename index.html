@@ -137,9 +137,29 @@ async function checkDocument() {
     const information = [];
     const limitations = [];
 
-    if (headings.length === 0) {
-      potentialIssues.push("No built-in heading styles were detected. Manually review the document's heading structure.");
-    } else {
+   if (heading1.length === 0) {
+  potentialIssues.push(
+    "No Heading 1 styles were detected. Manually review the document's main headings."
+  );
+} else {
+  checksWithNoIssueFound.push(
+    heading1.length + " Heading 1 style(s) detected. Review heading structure manually."
+  );
+}
+
+if (heading2.length === 0) {
+  information.push(
+    "No Heading 2 styles were detected."
+  );
+} else {
+  information.push(
+    heading2.length + " Heading 2 style(s) detected. Review heading order manually."
+  );
+}
+
+information.push(
+  bodyParagraphs.length + " regular paragraph(s) using Normal or Paragraph style detected."
+);
       information.push(headings.length + " built-in heading style(s) detected. Review heading order and meaning manually.");
     }
 
