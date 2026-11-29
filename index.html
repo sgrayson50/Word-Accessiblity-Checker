@@ -193,7 +193,32 @@ report.innerHTML =
     report.appendChild(name);
 
     function addSection(title, items) {
-      const heading = document.createElement("h3");
+     function getParagraphStyle(paragraph) {
+  const style = paragraph.getElementsByTagName("w:pStyle")[0];
+
+  if (!style) {
+    return "normal";
+  }
+
+  return (style.getAttribute("w:val") || "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+}
+
+const heading1 = paragraphs.filter(p =>
+  getParagraphStyle(p) === "heading1"
+);
+
+const heading2 = paragraphs.filter(p =>
+  getParagraphStyle(p) === "heading2"
+);
+
+const bodyParagraphs = paragraphs.filter(p => {
+  const style = getParagraphStyle(p);
+  return style === "normal" || style === "paragraph";
+});
+
+const headings = [...heading1, ...heading2];
       heading.textContent = title;
       report.appendChild(heading);
 
