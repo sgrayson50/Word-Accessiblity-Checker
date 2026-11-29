@@ -71,7 +71,8 @@
     <p>Your report will appear here.</p>
   </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
- <script>
+ 
+<script>
 async function checkDocument() {
   const file = document.getElementById("document").files[0];
   const report = document.getElementById("report");
@@ -102,15 +103,41 @@ async function checkDocument() {
     const xml = await documentFile.async("text");
     const doc = parser.parseFromString(xml, "application/xml");
 
+    if (doc.getElementsByTagName("parsererror").length > 0) {
+      throw new Error("The document's internal XML could not be read.");
+    }
+
     const paragraphs = Array.from(doc.getElementsByTagName("w:p"));
 
-    const headings = paragraphs.filter(p => {
-      const style = p.getElementsByTagName("w:pStyle")[0];
-      return style && /^Heading[1-6]$/i.test(style.getAttribute("w:val") || "");
+    function getParagraphStyle(paragraph) {
+      const style = paragraph.getElementsByTagName("w:pStyle")[0];
+
+      if (!style) {
+        return "normal";
+      }
+
+      return (style.getAttribute("w:val") || "")
+        .replace(/\s+/g, "")
+        .toLowerCase();
+    }
+
+    const heading1 = paragraphs.filter(p =>
+      getParagraphStyle(p) === "heading1"
+    );
+
+    const heading2 = paragraphs.filter(p =>
+      getParagraphStyle(p) === "heading2"
+    );
+
+    const bodyParagraphs = paragraphs.filter(p => {
+      const style = getParagraphStyle(p);
+      return style === "normal" || style === "paragraph";
     });
 
     const images = Array.from(doc.getElementsByTagName("wp:docPr"));
-    const missingAlt = images.filter(img => !(img.getAttribute("descr") || "").trim());
+    const missingAlt = images.filter(img =>
+      !(img.getAttribute("descr") || "").trim()
+    );
 
     const links = Array.from(doc.getElementsByTagName("w:hyperlink"));
     const emptyLinks = links.filter(link => !link.textContent.trim());
@@ -121,15 +148,15 @@ async function checkDocument() {
     let languageFound = false;
 
     if (propertiesFile) {
-      const xml = await propertiesFile.async("text");
-      const props = parser.parseFromString(xml, "application/xml");
+      const propertiesXML = await propertiesFile.async("text");
+      const props = parser.parseFromString(propertiesXML, "application/xml");
       const title = props.getElementsByTagName("dc:title")[0];
       titleFound = !!(title && title.textContent.trim());
     }
 
     if (stylesFile) {
-      const xml = await stylesFile.async("text");
-      languageFound = /w:lang[^>]*w:val=["'][^"']+["']/.test(xml);
+      const stylesXML = await stylesFile.async("text");
+      languageFound = /w:lang[^>]*w:val=["'][^"']+["']/.test(stylesXML);
     }
 
     const potentialIssues = [];
@@ -137,62 +164,72 @@ async function checkDocument() {
     const information = [];
     const limitations = [];
 
-   if (heading1.length === 0) {
-  potentialIssues.push(
-    "No Heading 1 styles were detected. Manually review the document's main headings."
-  );
-} else {
-  checksWithNoIssueFound.push(
-    heading1.length + " Heading 1 style(s) detected. Review heading structure manually."
-  );
-}
-
-if (heading2.length === 0) {
-  information.push(
-    "No Heading 2 styles were detected."
-  );
-} else {
-  information.push(
-    heading2.length + " Heading 2 style(s) detected. Review heading order manually."
-  );
-}
-
-information.push(
-  bodyParagraphs.length + " regular paragraph(s) using Normal or Paragraph style detected."
-);
-      information.push(headings.length + " built-in heading style(s) detected. Review heading order and meaning manually.");
+    if (heading1.length === 0) {
+      potentialIssues.push(
+        "No Heading 1 styles were detected. Manually review the document's main headings."
+      );
+    } else {
+      checksWithNoIssueFound.push(
+        heading1.length + " Heading 1 style(s) detected. Review heading structure manually."
+      );
     }
+
+    if (heading2.length === 0) {
+      information.push("No Heading 2 styles were detected.");
+    } else {
+      information.push(
+        heading2.length + " Heading 2 style(s) detected. Review heading order manually."
+      );
+    }
+
+    information.push(
+      bodyParagraphs.length + " regular paragraph(s) using Normal or Paragraph style detected."
+    );
 
     if (images.length === 0) {
       information.push("No images were detected, so there were no image descriptions to check.");
     } else if (missingAlt.length > 0) {
-      potentialIssues.push(missingAlt.length + " image(s) may be missing alternative text.");
+      potentialIssues.push(
+        missingAlt.length + " image(s) may be missing alternative text."
+      );
     } else {
-      checksWithNoIssueFound.push("Alternative text was detected for the images. Review whether it is meaningful.");
+      checksWithNoIssueFound.push(
+        "Alternative text was detected for the images. Review whether it is meaningful."
+      );
     }
 
     if (links.length === 0) {
       information.push("No hyperlinks were detected.");
     } else if (emptyLinks.length > 0) {
-      potentialIssues.push(emptyLinks.length + " hyperlink(s) may have no visible text.");
+      potentialIssues.push(
+        emptyLinks.length + " hyperlink(s) may have no visible text."
+      );
     } else {
-      checksWithNoIssueFound.push("No hyperlinks with missing visible text were detected.");
+      checksWithNoIssueFound.push(
+        "No hyperlinks with missing visible text were detected."
+      );
     }
 
     if (tables.length === 0) {
       information.push("No tables were detected, so table structure was not checked.");
     } else {
-      information.push(tables.length + " table(s) detected. Review table headers and structure manually.");
+      information.push(
+        tables.length + " table(s) detected. Review table headers and structure manually."
+      );
     }
 
     if (!titleFound) {
-      potentialIssues.push("Document title metadata was not detected. Consider adding a descriptive document title.");
+      potentialIssues.push(
+        "Document title metadata was not detected. Consider adding a descriptive document title."
+      );
     } else {
       checksWithNoIssueFound.push("Document title metadata was detected.");
     }
 
     if (!languageFound) {
-      potentialIssues.push("Document language metadata may be missing. Review the language setting.");
+      potentialIssues.push(
+        "Document language metadata may be missing. Review the language setting."
+      );
     } else {
       checksWithNoIssueFound.push("Document language metadata was detected.");
     }
@@ -201,44 +238,19 @@ information.push(
     limitations.push("It cannot determine whether alternative text is meaningful or whether headings and tables are fully accessible.");
     limitations.push("A communication professional must manually review and correct the document.");
 
-report.innerHTML =
-  "<h2>Accessibility Review Report</h2>" +
-  "<h3>Document Review Summary</h3>" +
-  "<p><strong>Manual review recommended.</strong></p>" +
-  "<p>Your document may contain items that need further review. " +
-  "Automated results do not establish WCAG compliance.</p>";
+    report.innerHTML =
+      "<h2>Accessibility Review Report</h2>" +
+      "<h3>Document Review Summary</h3>" +
+      "<p><strong>Manual review recommended.</strong></p>" +
+      "<p>Your document may contain items that need further review. " +
+      "Automated results do not establish WCAG compliance.</p>";
 
     const name = document.createElement("p");
     name.textContent = "Document: " + file.name;
     report.appendChild(name);
 
     function addSection(title, items) {
-     function getParagraphStyle(paragraph) {
-  const style = paragraph.getElementsByTagName("w:pStyle")[0];
-
-  if (!style) {
-    return "normal";
-  }
-
-  return (style.getAttribute("w:val") || "")
-    .replace(/\s+/g, "")
-    .toLowerCase();
-}
-
-const heading1 = paragraphs.filter(p =>
-  getParagraphStyle(p) === "heading1"
-);
-
-const heading2 = paragraphs.filter(p =>
-  getParagraphStyle(p) === "heading2"
-);
-
-const bodyParagraphs = paragraphs.filter(p => {
-  const style = getParagraphStyle(p);
-  return style === "normal" || style === "paragraph";
-});
-
-const headings = [...heading1, ...heading2];
+      const heading = document.createElement("h3");
       heading.textContent = title;
       report.appendChild(heading);
 
@@ -273,6 +285,6 @@ const headings = [...heading1, ...heading2];
   }
 }
 </script>
-
+  
 </body>
 </html>
