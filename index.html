@@ -286,7 +286,12 @@ async function checkDocument() {
     report.appendChild(message);
   }
 }
-</script>
+function resetChecker() {
+  document.getElementById("document").value = "";
+  document.getElementById("report").innerHTML =
+    "<h2>Accessibility Report</h2>" +
+    "<p>Your report will appear here.</p>";
+}</script>
   
 </body>
 </html>
